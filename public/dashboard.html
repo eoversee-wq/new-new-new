@@ -1,0 +1,252 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Dashboard - LedgrAI</title><link rel="stylesheet" href="/css/style.css"></head><body>
+<nav><div class="container"><a href="/" class="logo">Ledgr<span>AI</span></a><div class="nav-links"><span id="userName" style="color:var(--text2)"></span><button class="btn btn-outline btn-sm" onclick="logout()">Log Out</button></div></div></nav>
+
+<div class="dash-layout">
+<div class="sidebar">
+<a href="#" class="active" onclick="showTab('overview')">📊 Overview</a>
+<a href="#" onclick="showTab('transactions')">💳 Transactions</a>
+<a href="#" onclick="showTab('reports')">📄 Reports</a>
+<a href="#" onclick="showTab('invoices')">🧾 Invoices</a>
+<a href="#" onclick="showTab('social')">📱 Social Posts</a>
+<a href="#" onclick="showTab('chat')">💬 AI Chat</a>
+</div>
+
+<div class="dash-main">
+<!-- OVERVIEW -->
+<div id="tab-overview">
+<div class="dash-header"><h1>Dashboard</h1><p>Your AI bookkeeper at a glance</p></div>
+<div class="stat-grid">
+<div class="stat-card"><div class="label">Total Income</div><div class="value green" id="statIncome">$0</div></div>
+<div class="stat-card"><div class="label">Total Expenses</div><div class="value red" id="statExpenses">$0</div></div>
+<div class="stat-card"><div class="label">Net Profit</div><div class="value blue" id="statNet">$0</div></div>
+<div class="stat-card"><div class="label">Transactions</div><div class="value" id="statCount">0</div></div>
+</div>
+<div class="card"><h3 style="margin-bottom:16px">Top Expense Categories</h3><div id="catList"><p style="color:var(--text2)">No transactions yet. Add some to see insights.</p></div></div>
+</div>
+
+<!-- TRANSACTIONS -->
+<div id="tab-transactions" style="display:none">
+<div class="dash-header" style="display:flex;justify-content:space-between;align-items:center"><div><h1>Transactions</h1><p>AI auto-categorizes everything</p></div><button class="btn btn-primary" onclick="openModal('addTxn')">+ Add Transaction</button></div>
+<div class="card"><div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th><th>Type</th><th>AI Notes</th><th></th></tr></thead><tbody id="txnTable"><tr><td colspan="7" style="text-align:center;color:var(--text2)">No transactions yet</td></tr></tbody></table></div></div>
+</div>
+
+<!-- REPORTS -->
+<div id="tab-reports" style="display:none">
+<div class="dash-header"><h1>AI Reports</h1><p>Generate financial reports powered by AI</p></div>
+<div class="card" style="margin-bottom:24px"><h3 style="margin-bottom:16px">Generate New Report</h3><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end">
+<div class="form-group" style="margin:0"><label>Start Date</label><input type="date" id="repStart"></div>
+<div class="form-group" style="margin:0"><label>End Date</label><input type="date" id="repEnd"></div>
+<button class="btn btn-primary" onclick="generateReport()">Generate Report</button>
+</div></div>
+<div id="reportsList"></div>
+<div id="reportContent" class="card" style="display:none;margin-top:16px;white-space:pre-wrap"></div>
+</div>
+
+<!-- INVOICES -->
+<div id="tab-invoices" style="display:none">
+<div class="dash-header" style="display:flex;justify-content:space-between;align-items:center"><div><h1>Invoices</h1><p>Create professional invoices instantly</p></div><button class="btn btn-primary" onclick="openModal('addInvoice')">+ New Invoice</button></div>
+<div class="card"><table><thead><tr><th>Client</th><th>Total</th><th>Status</th><th>Due Date</th><th>Created</th></tr></thead><tbody id="invTable"><tr><td colspan="5" style="text-align:center;color:var(--text2)">No invoices yet</td></tr></tbody></table></div>
+</div>
+
+<!-- SOCIAL -->
+<div id="tab-social" style="display:none">
+<div class="dash-header"><h1>Social Media Posts</h1><p>AI generates marketing content for your business</p></div>
+<div style="display:flex;gap:12px;margin-bottom:24px;flex-wrap:wrap">
+<button class="btn btn-primary" onclick="genSocial('instagram')">📸 Instagram</button>
+<button class="btn btn-primary" onclick="genSocial('tiktok')">🎵 TikTok</button>
+<button class="btn btn-primary" onclick="genSocial('twitter')">🐦 X / Twitter</button>
+<button class="btn btn-primary" onclick="genSocial('linkedin')">💼 LinkedIn</button>
+</div>
+<div id="socialPosts"></div>
+</div>
+
+<!-- CHAT -->
+<div id="tab-chat" style="display:none">
+<div class="dash-header"><h1>AI Bookkeeper Chat</h1><p>Ask anything about your finances</p></div>
+<div class="chat-container">
+<div class="chat-messages" id="chatMsgs"><div class="chat-msg ai">Hey! I'm your AI bookkeeper. Ask me anything about your finances, taxes, deductions, or business strategy.</div></div>
+<div class="chat-input"><input type="text" id="chatIn" placeholder="Ask your AI bookkeeper..." onkeypress="if(event.key==='Enter')sendChat()"><button class="btn btn-primary" onclick="sendChat()">Send</button></div>
+</div>
+</div>
+
+</div></div>
+
+<!-- ADD TRANSACTION MODAL -->
+<div class="modal-overlay" id="modal-addTxn"><div class="modal"><h2>Add Transaction</h2>
+<div class="form-group"><label>Date</label><input type="date" id="txnDate"></div>
+<div class="form-group"><label>Description</label><input type="text" id="txnDesc" placeholder="e.g. Office supplies from Staples"></div>
+<div class="form-group"><label>Amount ($)</label><input type="number" id="txnAmt" step="0.01" placeholder="0.00"></div>
+<div class="form-group"><label>Type</label><select id="txnType"><option value="expense">Expense</option><option value="income">Income</option></select></div>
+<div style="display:flex;gap:12px"><button class="btn btn-primary" onclick="addTransaction()">Add (AI will categorize)</button><button class="btn btn-outline" onclick="closeModals()">Cancel</button></div>
+</div></div>
+
+<!-- ADD INVOICE MODAL -->
+<div class="modal-overlay" id="modal-addInvoice"><div class="modal"><h2>Create Invoice</h2>
+<div class="form-group"><label>Client Name</label><input type="text" id="invClient" placeholder="Client name"></div>
+<div class="form-group"><label>Client Email</label><input type="email" id="invEmail" placeholder="client@email.com"></div>
+<div class="form-group"><label>Description of Services</label><textarea id="invItems" rows="3" placeholder="Describe the work done..."></textarea></div>
+<div class="form-group"><label>Total ($)</label><input type="number" id="invTotal" step="0.01" placeholder="0.00"></div>
+<div class="form-group"><label>Due Date</label><input type="date" id="invDue"></div>
+<div style="display:flex;gap:12px"><button class="btn btn-primary" onclick="addInvoice()">Create Invoice</button><button class="btn btn-outline" onclick="closeModals()">Cancel</button></div>
+</div></div>
+
+<script>
+const API=url=>fetch(url,{headers:{'Authorization':'Bearer '+localStorage.getItem('token')}}).then(r=>r.json());
+const POST=(url,body)=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+localStorage.getItem('token')},body:JSON.stringify(body)}).then(r=>r.json());
+
+// AUTH CHECK
+if(!localStorage.getItem('token'))window.location.href='/login';
+const user=JSON.parse(localStorage.getItem('user')||'{}');
+document.getElementById('userName').textContent=user.name||'';
+
+function logout(){localStorage.clear();window.location.href='/login';}
+function toast(msg,type='success'){const t=document.createElement('div');t.className='toast toast-'+type;t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3000);}
+
+// TABS
+function showTab(name){
+  document.querySelectorAll('[id^="tab-"]').forEach(t=>t.style.display='none');
+  document.getElementById('tab-'+name).style.display='block';
+  document.querySelectorAll('.sidebar a').forEach(a=>a.classList.remove('active'));
+  event.target.classList.add('active');
+  if(name==='overview')loadStats();
+  if(name==='transactions')loadTxns();
+  if(name==='reports')loadReports();
+  if(name==='invoices')loadInvoices();
+  if(name==='social')loadSocialPosts();
+}
+
+function openModal(id){document.getElementById('modal-'+id).classList.add('show');}
+function closeModals(){document.querySelectorAll('.modal-overlay').forEach(m=>m.classList.remove('show'));}
+
+// OVERVIEW
+async function loadStats(){
+  try{
+    const d=await API('/api/stats');
+    document.getElementById('statIncome').textContent='$'+d.income.toFixed(2);
+    document.getElementById('statExpenses').textContent='$'+d.expenses.toFixed(2);
+    document.getElementById('statNet').textContent='$'+d.net.toFixed(2);
+    document.getElementById('statNet').className='value '+(d.net>=0?'green':'red');
+    document.getElementById('statCount').textContent=d.transaction_count;
+    const cl=document.getElementById('catList');
+    if(d.top_categories.length){cl.innerHTML=d.top_categories.map(c=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)"><span>${c.category}</span><span style="color:var(--danger)">$${c.t.toFixed(2)}</span></div>`).join('');}
+    else{cl.innerHTML='<p style="color:var(--text2)">No data yet.</p>';}
+  }catch(e){console.error(e);}
+}
+
+// TRANSACTIONS
+async function loadTxns(){
+  try{
+    const d=await API('/api/transactions');
+    const tb=document.getElementById('txnTable');
+    if(!d.transactions.length){tb.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--text2)">No transactions yet</td></tr>';return;}
+    tb.innerHTML=d.transactions.map(t=>`<tr><td>${t.date}</td><td>${t.description}</td><td>${t.category}</td><td>$${t.amount.toFixed(2)}</td><td><span class="badge badge-${t.type}">${t.type}</span></td><td style="color:var(--text2);font-size:12px">${t.ai_notes||''}</td><td><button class="btn btn-danger btn-sm" onclick="delTxn('${t.id}')">×</button></td></tr>`).join('');
+  }catch(e){console.error(e);}
+}
+
+async function addTransaction(){
+  const date=document.getElementById('txnDate').value;
+  const description=document.getElementById('txnDesc').value;
+  const amount=parseFloat(document.getElementById('txnAmt').value);
+  const type=document.getElementById('txnType').value;
+  if(!date||!description||!amount)return alert('Fill all fields');
+  toast('AI is categorizing...');
+  const d=await POST('/api/transactions',{date,description,amount,type});
+  if(d.error)return toast(d.error,'error');
+  toast('Added! Category: '+d.category);
+  closeModals();loadTxns();loadStats();
+}
+
+async function delTxn(id){
+  await fetch('/api/transactions/'+id,{method:'DELETE',headers:{'Authorization':'Bearer '+localStorage.getItem('token')}});
+  loadTxns();loadStats();
+}
+
+// REPORTS
+async function generateReport(){
+  const s=document.getElementById('repStart').value;
+  const e=document.getElementById('repEnd').value;
+  if(!s||!e)return alert('Select date range');
+  toast('AI is generating your report...');
+  const d=await POST('/api/reports/generate',{period_start:s,period_end:e});
+  if(d.error)return toast(d.error,'error');
+  document.getElementById('reportContent').style.display='block';
+  document.getElementById('reportContent').textContent=d.content;
+  toast('Report ready!');
+  loadReports();
+}
+
+async function loadReports(){
+  const d=await API('/api/reports');
+  const el=document.getElementById('reportsList');
+  if(!d.reports.length){el.innerHTML='';return;}
+  el.innerHTML=d.reports.map(r=>`<div class="card" style="margin-bottom:12px;cursor:pointer" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'block':'none'"><div style="display:flex;justify-content:space-between;align-items:center"><strong>${r.title}</strong><span style="color:var(--text2);font-size:13px">${r.created_at.split('T')[0]}</span></div></div><div class="card" style="display:none;margin-bottom:12px;white-space:pre-wrap;font-size:14px">${r.content}<br><br><button class="btn btn-sm btn-primary" onclick="emailReport('${r.id}')">📧 Email This Report</button></div>`).join('');
+}
+
+async function emailReport(id){
+  const email=prompt('Send report to email:',user.email);
+  if(!email)return;
+  const d=await POST('/api/reports/'+id+'/email',{email});
+  if(d.success)toast('Report emailed!');else toast('Failed','error');
+}
+
+// INVOICES
+async function loadInvoices(){
+  const d=await API('/api/invoices');
+  const tb=document.getElementById('invTable');
+  if(!d.invoices.length){tb.innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--text2)">No invoices yet</td></tr>';return;}
+  tb.innerHTML=d.invoices.map(i=>`<tr><td>${i.client_name}</td><td>$${i.total.toFixed(2)}</td><td><span class="badge badge-income">${i.status}</span></td><td>${i.due_date||'—'}</td><td>${i.created_at.split('T')[0]}</td></tr>`).join('');
+}
+
+async function addInvoice(){
+  const client_name=document.getElementById('invClient').value;
+  const client_email=document.getElementById('invEmail').value;
+  const items=document.getElementById('invItems').value;
+  const total=parseFloat(document.getElementById('invTotal').value);
+  const due_date=document.getElementById('invDue').value;
+  if(!client_name||!total)return alert('Fill in client and total');
+  const d=await POST('/api/invoices',{client_name,client_email,items:[{description:items,quantity:1,rate:total}],total,due_date});
+  toast('Invoice created!');closeModals();loadInvoices();
+}
+
+// SOCIAL POSTS
+async function loadSocialPosts(){
+  const d=await API('/social/posts');
+  const el=document.getElementById('socialPosts');
+  if(!d.posts.length){el.innerHTML='<p style="color:var(--text2)">No posts yet. Generate one above!</p>';return;}
+  el.innerHTML=d.posts.map(p=>`<div class="social-post"><div class="platform">${p.platform}</div><div class="content">${p.content}</div><div class="hashtags">${p.hashtags||''}</div><div class="actions"><button class="btn btn-sm btn-outline" onclick="navigator.clipboard.writeText(\`${p.content.replace(/`/g,"'").replace(/\\/g,"\\\\")}\n${p.hashtags||''}\`);toast('Copied!')">📋 Copy</button><button class="btn btn-sm btn-danger" onclick="delPost('${p.id}')">Delete</button></div></div>`).join('');
+}
+
+async function genSocial(platform){
+  toast('AI is writing your '+platform+' post...');
+  const d=await POST('/social/generate',{platform});
+  if(d.error)return toast(d.error,'error');
+  toast('Post generated!');loadSocialPosts();
+}
+
+async function delPost(id){
+  await fetch('/social/posts/'+id,{method:'DELETE',headers:{'Authorization':'Bearer '+localStorage.getItem('token')}});
+  loadSocialPosts();
+}
+
+// AI CHAT
+async function sendChat(){
+  const input=document.getElementById('chatIn');
+  const msg=input.value.trim();if(!msg)return;input.value='';
+  const msgs=document.getElementById('chatMsgs');
+  msgs.innerHTML+=`<div class="chat-msg user">${msg}</div>`;
+  msgs.innerHTML+=`<div class="chat-msg ai" id="typing"><div class="loading"></div></div>`;
+  msgs.scrollTop=msgs.scrollHeight;
+  const d=await POST('/api/chat',{message:msg});
+  document.getElementById('typing').remove();
+  msgs.innerHTML+=`<div class="chat-msg ai">${d.reply||d.error||'Error'}</div>`;
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+// INIT
+loadStats();
+document.getElementById('txnDate').value=new Date().toISOString().split('T')[0];
+const now=new Date();
+document.getElementById('repEnd').value=now.toISOString().split('T')[0];
+document.getElementById('repStart').value=new Date(now.getFullYear(),now.getMonth(),1).toISOString().split('T')[0];
+</script>
+</body></html>
